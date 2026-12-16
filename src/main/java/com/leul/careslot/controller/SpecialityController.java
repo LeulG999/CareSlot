@@ -3,6 +3,7 @@ package com.leul.careslot.controller;
 import com.leul.careslot.dto.SpecialityRequestDto;
 import com.leul.careslot.dto.SpecialityResponseDto;
 import com.leul.careslot.service.SpecialityService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class SpecialityController {
      }
 
      @PostMapping()
-     public ResponseEntity<SpecialityResponseDto> save(@RequestBody SpecialityRequestDto request){
+     public ResponseEntity<SpecialityResponseDto> save(@Valid @RequestBody SpecialityRequestDto request){
          SpecialityResponseDto response= specialityService.save(request);
          return ResponseEntity.status(HttpStatus.CREATED).body(response);
      }

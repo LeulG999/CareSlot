@@ -3,12 +3,10 @@ package com.leul.careslot.service;
 import com.leul.careslot.domain.Speciality;
 import com.leul.careslot.dto.SpecialityRequestDto;
 import com.leul.careslot.dto.SpecialityResponseDto;
+import com.leul.careslot.exception.DuplicateException;
+import com.leul.careslot.exception.NotFoundException;
 import com.leul.careslot.repository.SpecialityRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -21,17 +19,17 @@ public class SpecialityService {
 
      public SpecialityResponseDto save(SpecialityRequestDto request){
           if(specialityRepository.existsByName(request.name())){
-              throw new IllegalArgumentException(request.name()+ "speciality already exist");
+              throw new DuplicateException(request.name()+" already exist");
           }
          Speciality speciality=new Speciality(request.name(), request.description());
           Speciality saved=specialityRepository.save(speciality);
-          return new SpecialityResponseDto(saved.getId(),saved.getName(),saved.getDescription());
+          return toResponseDto(saved);
 
      }
 
      public SpecialityResponseDto getById(Long id){
-          Speciality speciality= specialityRepository.findById(id).orElseThrow(()-> new IllegalArgumentException("not found"));
-          return new SpecialityResponseDto(speciality.getId(),speciality.getName(),speciality.getDescription());
+          Speciality speciality= findOrThrow(id);
+          return toResponseDto(speciality);
       }
 
      public List<SpecialityResponseDto> getAll(){
@@ -42,8 +40,12 @@ public class SpecialityService {
           return new SpecialityResponseDto(speciality.getId(),speciality.getName(),speciality.getDescription());
      }
 
+     private Speciality findOrThrow(Long id){
+         return specialityRepository.findById(id).orElseThrow(()->new NotFoundException("This "+id+" is not found"));
+      }
+
      public SpecialityResponseDto update(SpecialityRequestDto request,Long id){
-          Speciality speciality=specialityRepository.findById(id).orElseThrow(()->new IllegalArgumentException("Not found"));
+          Speciality speciality=findOrThrow(id);
           speciality.setName(request.name());
           speciality.setDescription(request.description());
           Speciality saved=specialityRepository.save(speciality);
@@ -51,7 +53,7 @@ public class SpecialityService {
      }
 
      public void deleteById(Long id){
-          Speciality speciality=specialityRepository.findById(id).orElseThrow(()->new IllegalArgumentException("Not found"));
+          Speciality speciality=findOrThrow(id);
           specialityRepository.delete(speciality);
      }
 
